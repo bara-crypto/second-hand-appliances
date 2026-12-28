@@ -5,7 +5,7 @@ const connectDB = require('../config/database');
 const PlaceholderImage = require('../models/PlaceholderImage');
 const { uploadImageToImgbb, deleteImgbbImage } = require('../utils/imgbb');
 
-const SAMPLE_IMAGES_DIR = path.resolve(__dirname, '..', '..', 'src', 'assets', 'Sample Images');
+const SAMPLE_IMAGES_DIR = path.resolve(__dirname, '..', '..', 'frontend', 'src', 'assets', 'Sample Images');
 const MIME_TYPES = {
   '.jpg': 'image/jpeg',
   '.jpeg': 'image/jpeg',

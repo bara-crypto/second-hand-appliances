@@ -161,7 +161,7 @@ const parts = [
 
 const resolveLocalImage = (assetUrl) => {
   const relative = assetUrl.replace(/^assets\//, '');
-  return path.resolve(__dirname, '..', 'src', 'assets', relative);
+  return path.resolve(__dirname, '..', 'frontend', 'src', 'assets', relative);
 };
 
 const toImageDoc = async (assetUrl, alt) => {

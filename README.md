@@ -20,30 +20,35 @@ There are **no prices, no shopping cart, and no online checkout** — customers 
 
 ```text
 SecondHandAppliances/
-├── src/app/
-│   ├── components/         # navbar, footer, search-bar, spare-part-card, loading
-│   ├── pages/              # home, search, spare-part-details, contact, admin/{login,dashboard}
-│   ├── services/           # spare-part, auth, review, site-config
-│   ├── guards/             # adminGuard
-│   ├── interceptors/       # authInterceptor (Bearer token)
-│   ├── models/             # TypeScript interfaces
-│   ├── app.routes.ts
-│   └── app.config.ts
-├── src/environments/       # apiBaseUrl configuration
-├── src/assets/Sample Images/          # spare-part and appliance images
 ├── backend/
 │   ├── config/             # database.js (local / atlas), constants.js
 │   ├── controllers/        # auth, sparePart, review
 │   ├── middleware/         # authMiddleware, uploadMiddleware, errorHandler
-│   ├── models/             # Admin, SparePart, Review
+│   ├── models/             # Admin, SparePart, Review, PlaceholderImage
 │   ├── routes/             # authRoutes, sparePartRoutes, reviewRoutes
-│   ├── utils/              # validation, serialize
+│   ├── utils/              # validation, serialize, imgbb
 │   ├── tests/              # Jest unit tests
-│   ├── uploads/            # admin-uploaded spare-part images (gitignored)
+│   ├── uploads/            # legacy uploaded spare-part images (gitignored)
 │   ├── .env.example
-│   ├── scripts/create-admin.js
+│   ├── scripts/create-admin.js, upload-placeholders.js
 │   ├── seed.js
+│   ├── package.json
 │   └── server.js
+├── frontend/
+│   ├── angular.json, package.json, eslint.config.js, tsconfig*.json
+│   ├── src/app/
+│   │   ├── components/     # navbar, footer, search-bar, spare-part-card, loading
+│   │   ├── pages/          # home, search, spare-part-details, contact, admin/{login,dashboard}
+│   │   ├── services/       # spare-part, auth, review, site-config
+│   │   ├── guards/         # adminGuard
+│   │   ├── interceptors/   # authInterceptor (Bearer token)
+│   │   ├── models/         # TypeScript interfaces
+│   │   ├── app.routes.ts
+│   │   └── app.config.ts
+│   ├── src/environments/   # apiBaseUrl configuration
+│   ├── src/assets/         # Sample Images and other static assets
+│   └── src/index.html, main.ts, styles.css
+├── .gitignore
 └── README.md
 ```
 
@@ -75,7 +80,7 @@ Install the following on your Windows machine:
 
 ## B. Install Dependencies & Configure Environment
 
-Open **two terminals** (both in the project root) — one for the backend, one for the frontend.
+Open **two terminals** — one in `backend`, one in `frontend`.
 
 ### Backend setup
 
@@ -111,14 +116,14 @@ UPLOAD_DIR=uploads
 
 ### Frontend setup
 
-In the second terminal (project root):
+In the second terminal (`frontend` folder):
 
 ```powershell
-cd D:\Users\balac\AngularApp\SecondHandAppliances
+cd D:\Users\balac\AngularApp\SecondHandAppliances\frontend
 npm install
 ```
 
-The API base URL is centralized in `src/environments/environment.ts` and `environment.prod.ts`
+The API base URL is centralized in `frontend/src/environments/environment.ts` and `environment.prod.ts`
 (`http://localhost:5000/api` by default). If you deploy the backend elsewhere, change it there only.
 
 ---
@@ -160,7 +165,7 @@ MONGODB_LOCAL_URI=mongodb://127.0.0.1:27017/second_hand_appliances
 cd backend
 npm run seed
 ```
-This populates sample spare parts using the existing images in `src/assets/Sample Images/`.
+This populates sample spare parts using the existing images in `frontend/src/assets/Sample Images/`.
 **No fake reviews are created.**
 
 ### 5. Start backend and frontend
@@ -171,7 +176,7 @@ npm start
 ```
 Backend: `http://localhost:5000` · Health: `http://localhost:5000/health`
 
-**Terminal 2 — Frontend** (in `...\SecondHandAppliances`):
+**Terminal 2 — Frontend** (in `...\SecondHandAppliances\frontend`):
 ```powershell
 npm start
 ```
@@ -217,7 +222,7 @@ npm run create-admin
 npm start
 ```
 
-**Terminal 2 — Frontend** (in `...\SecondHandAppliances`):
+**Terminal 2 — Frontend** (in `...\SecondHandAppliances\frontend`):
 ```powershell
 npm start
 ```
@@ -226,7 +231,7 @@ For a production frontend build:
 ```powershell
 npm run build
 ```
-Update `src/environments/environment.prod.ts` with your deployed backend API URL before building if it is not `http://localhost:5000/api`.
+Update `frontend/src/environments/environment.prod.ts` with your deployed backend API URL before building if it is not `http://localhost:5000/api`.
 
 > Tip: You can also inspect Atlas data through MongoDB Compass by connecting with the same `mongodb+srv://` URI.
 
@@ -249,7 +254,7 @@ npm start
 
 **Terminal 2 (Frontend):**
 ```powershell
-cd "D:\Users\balac\AngularApp\SecondHandAppliances"
+cd "D:\Users\balac\AngularApp\SecondHandAppliances\frontend"
 npm install
 npm start
 ```
@@ -262,7 +267,7 @@ Open **http://localhost:4200** in your browser.
 # Backend unit tests (in backend folder)
 npm test
 
-# Frontend tests, lint, production build (in project root)
+# Frontend tests, lint, production build (in frontend folder)
 $env:CHROME_BIN = "C:\Program Files\Google\Chrome\Application\chrome.exe"
 npm test
 npm run lint
@@ -310,6 +315,6 @@ npm run build
 
 - **No pricing**: the `SparePart` schema has no price field and none is returned by the API.
 - **Categories**: limited to `washing-machine`, `refrigerator`, and `ac`.
-- **Images**: admin uploads are stored in `backend/uploads/` (gitignored) and served at `/uploads/<filename>`; seeded/showcase images reference `src/assets/Sample Images/`. A fallback image is shown when an image fails to load.
-- **Contact & Google Maps**: Universal Aircons contact details (`+91 9790568002`, `universalaircons1991@gmail.com`) and the Universal Aircon map embed/link are configured in `backend/config/constants.js` and mirrored in `src/app/models/contact.model.ts` (exposed through `/api/config`).
+- **Images**: admin uploads are stored on ImgBB; legacy local uploads in `backend/uploads/` (gitignored) are served at `/uploads/<filename>`; seeded/showcase images reference `frontend/src/assets/Sample Images/`. A fallback image is shown when an image fails to load.
+- **Contact & Google Maps**: Universal Aircons contact details (`+91 9790568002`, `universalaircons1991@gmail.com`) and the Universal Aircon map embed/link are configured in `backend/config/constants.js` and mirrored in `frontend/src/app/models/contact.model.ts` (exposed through `/api/config`).
 - **Security**: public admin signup is disabled; the sole admin is created locally via `npm run create-admin` from gitignored `.env` with bcrypt (cost 12), JWT auth on all admin APIs, Multer file-type/size limits (JPG/PNG/WEBP/GIF, max 5 MB each, max 10 files), and server-side input validation. Never commit `.env`.

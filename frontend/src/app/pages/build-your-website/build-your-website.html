@@ -14,13 +14,15 @@
     </div>
     <figure class="dev-portrait">
       <div class="dev-portrait-frame">
-        <img
-          src="assets/About Developer/developer image with white bg.jpg"
-          alt="Sanjay Balu — Developer"
-          title="Sanjay Balu — Developer"
+        <ng-dotlottie
+          [src]="animationSrc"
+          autoplay
+          loop
+          className="dev-portrait-lottie"
+          [layout]="{ fit: 'contain' }"
         />
       </div>
-      <figcaption>Sanjay Balu — Developer</figcaption>
+      <!-- <figcaption>Website Design Animation</figcaption> -->
     </figure>
   </div>
 </section>
