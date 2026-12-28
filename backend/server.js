@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const path = require('path');
 const dotenv = require('dotenv');
 
@@ -24,6 +25,18 @@ app.use('/uploads', express.static(UPLOAD_DIR));
 
 app.get('/health', (req, res) => {
   res.json({ status: 'OK', message: 'Universal Aircons API is running' });
+});
+
+let dbConnectPromise = null;
+app.use((req, res, next) => {
+  if (mongoose.connection.readyState === 1) return next();
+  if (!dbConnectPromise) {
+    dbConnectPromise = connectDB().catch((err) => {
+      dbConnectPromise = null;
+      throw err;
+    });
+  }
+  dbConnectPromise.then(() => next(), next);
 });
 
 app.get('/api/config', async (req, res, next) => {
