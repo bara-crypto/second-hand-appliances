@@ -1,0 +1,42 @@
+.site-navbar {
+  position: sticky; top: 0; z-index: 50;
+  background: var(--brand-900); color: #fff;
+  box-shadow: 0 2px 12px rgba(11, 37, 69, 0.18);
+}
+.nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: 72px; }
+.brand { display: inline-flex; align-items: center; gap: 0.7rem; color: #fff; }
+.brand:hover { color: #fff; }
+.brand-icon {
+  width: 42px; height: 42px; border-radius: 11px; overflow: hidden; flex: 0 0 auto;
+  background: var(--accent-500);
+}
+.brand-icon img { width: 100%; height: 100%; object-fit: cover; }
+.brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.brand-text strong { font-size: 1.08rem; letter-spacing: -0.02em; }
+.brand-text small { font-size: 0.68rem; color: #b8d0e8; font-weight: 600; letter-spacing: 0.04em; }
+.nav-links { display: flex; align-items: center; gap: 0.35rem; }
+.nav-links > a:not(.btn) {
+  color: #e5eef8; padding: 0.5rem 0.85rem; border-radius: 8px; font-size: 0.9rem; font-weight: 600;
+}
+.nav-links > a:not(.btn):hover, .nav-links > a.active { background: rgba(255,255,255,0.12); color: #fff; }
+.nav-build { color: var(--accent-500) !important; }
+.nav-build:hover, .nav-build.active { color: var(--accent-500) !important; background: rgba(245, 158, 11, 0.14); }
+.nav-admin { background: var(--accent-500); border-color: var(--accent-500); }
+.nav-logout { border-color: rgba(255,255,255,0.45); color: #fff; }
+.nav-logout:hover { background: #fff; color: var(--brand-900); }
+.menu-toggle {
+  display: none; flex-direction: column; gap: 5px; background: transparent; border: 0;
+  padding: 0.5rem; cursor: pointer;
+}
+.menu-toggle span { width: 24px; height: 2px; background: #fff; border-radius: 2px; }
+
+@media (max-width: 820px) {
+  .menu-toggle { display: flex; }
+  .nav-links {
+    display: none; position: absolute; left: 0; right: 0; top: 72px;
+    flex-direction: column; align-items: stretch; padding: 1rem 1.25rem 1.25rem;
+    background: var(--brand-800); border-top: 1px solid rgba(255,255,255,0.12);
+  }
+  .nav-links.open { display: flex; }
+  .nav-links > a, .nav-links button { text-align: center; }
+}

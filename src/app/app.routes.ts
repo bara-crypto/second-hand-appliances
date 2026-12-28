@@ -1,33 +1,28 @@
-//export const routes: Routes = [];
 import { Routes } from '@angular/router';
+import { adminGuard } from './guards/admin.guard';
+import { LandingPage } from './pages/home/landing-page';
+import { SearchPage } from './pages/search/search-page';
+import { SparePartDetails } from './pages/spare-part-details/spare-part-details';
+import { ContactPage } from './pages/contact/contact-page';
+import { AdminLogin } from './pages/admin/login/admin-login';
+import { AdminDashboard } from './pages/admin/dashboard/admin-dashboard';
 
-/*
-import { LandingPage } from './components/landing-page/landing-page'; 
-import { InsertWashingMachineDetails } from './components/insert-washing-machine-details/insert-washing-machine-details';
-import { SearchPage } from './components/search-page/search-page';
-
-*/
-
-
-import {Layout} from './FoodMart/layout/layout';
-import { AranozLayout } from './Aranoz/Aranoz-Layout/aranoz-layout/aranoz-layout';
-import { SingleItemsLayout } from './SingleProduct/Single-Items-Layout/single-items-layout/single-items-layout';
-import { UploadData } from './Admin/Upload-Data/upload-data/upload-data';
-import { InsertWashingMachineDetails } from './components/insert-washing-machine-details/insert-washing-machine-details';
-import { SearchPage } from './components/search-page/search-page';
-import { LandingPage } from './components/landing-page/landing-page';
-
-export const routes: Routes = 
-[
-    {path:'', component: Layout},
-    {path:'mainpage', component: AranozLayout},
-    {path: 'singleitem',component: SingleItemsLayout},
-    {path: 'upload', component: UploadData},
-    {path: 'AdminPage', component: InsertWashingMachineDetails},
-    
-    // {path:'', component: LandingPage},
-    // {path: 'landingPage', component: LandingPage},
-    // {path: 'AdminPage', component: InsertWashingMachineDetails},
-    // {path: 'SearchPage', component: SearchPage},
-    // {path: '', component: },
+export const routes: Routes = [
+  { path: '', component: LandingPage, title: 'Home | Universal Aircons' },
+  { path: 'search', component: SearchPage, title: 'Search Spare Parts' },
+  { path: 'spare-parts/:id', component: SparePartDetails, title: 'Spare Part Details' },
+  { path: 'contact', component: ContactPage, title: 'Contact Us' },
+  {
+    path: 'about',
+    loadComponent: () => import('./pages/about/about-us').then((m) => m.AboutUs),
+    title: 'About Us | Universal Aircons',
+  },
+  {
+    path: 'build-your-website',
+    loadComponent: () => import('./pages/build-your-website/build-your-website').then((m) => m.BuildYourWebsite),
+    title: 'Build Your Website | Universal Aircons',
+  },
+  { path: 'admin/login', component: AdminLogin, title: 'Admin Login' },
+  { path: 'admin/dashboard', component: AdminDashboard, canActivate: [adminGuard], title: 'Admin Dashboard' },
+  { path: '**', redirectTo: '' },
 ];

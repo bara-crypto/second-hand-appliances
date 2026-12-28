@@ -1,0 +1,49 @@
+<footer class="site-footer">
+  <app-website-promo />
+  <div class="container footer-grid">
+    <div>
+      <h3 class="footer-title">Universal Aircons</h3>
+      <p class="footer-text">
+        Second-hand spare parts for washing machines, refrigerators, and air conditioners.
+        Contact us to check availability and compatibility for your appliance.
+      </p>
+    </div>
+    <div>
+      <h4 class="footer-heading">About us</h4>
+      <p class="footer-text">5 members, 25 years of field experience across major appliance brands.</p>
+      <ul class="footer-links">
+        <li><a routerLink="/about">About Us</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Navigation</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/">Home</a></li>
+        <li><a routerLink="/search">Search Spare Parts</a></li>
+        <li><a routerLink="/contact">Contact Us</a></li>
+        <li><a routerLink="/admin/login">Admin Login</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Categories</h4>
+      <ul class="footer-links">
+        <li><a routerLink="/search" [queryParams]="{ category: 'washing-machine' }">Washing Machine Spare Parts</a></li>
+        <li><a routerLink="/search" [queryParams]="{ category: 'refrigerator' }">Refrigerator Spare Parts</a></li>
+        <li><a routerLink="/search" [queryParams]="{ category: 'ac' }">AC Spare Parts</a></li>
+      </ul>
+    </div>
+    <div>
+      <h4 class="footer-heading">Get in Touch</h4>
+      <ul class="footer-links">
+        <li>Phone: <a [href]="contact.phoneHref">{{ contact.phone }}</a></li>
+        <li>Email: <a [href]="'mailto:' + contact.email">{{ contact.email }}</a></li>
+      </ul>
+      <p class="footer-note">No online prices — enquire for availability & details.</p>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="container">
+      <span>&copy; {{ year }} Universal Aircons — Second-Hand Appliance Spare Parts. All rights reserved.</span>
+    </div>
+  </div>
+</footer>

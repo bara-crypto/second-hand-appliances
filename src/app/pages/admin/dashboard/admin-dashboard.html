@@ -1,0 +1,240 @@
+<div class="dashboard">
+  <div class="container">
+    <div class="dashboard-head">
+      <div>
+        <span class="eyebrow">Administration</span>
+        <h1>Spare Parts Dashboard</h1>
+        <p>Signed in as <strong>{{ adminName }}</strong>. Manage inventory, images, categories, and reviews.</p>
+      </div>
+      <div class="head-actions">
+        <a class="btn btn-outline btn-sm" routerLink="/">View Website</a>
+        <button type="button" class="btn btn-danger btn-sm" (click)="logout()">Logout</button>
+      </div>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" [class.active]="activeTab === 'parts'" (click)="switchTab('parts')">Spare Parts ({{ parts.length }})</button>
+      <button type="button" role="tab" [class.active]="activeTab === 'form'" (click)="switchTab('form')">{{ editingId ? 'Edit Spare Part' : 'Add Spare Part' }}</button>
+      <button type="button" role="tab" [class.active]="activeTab === 'categories'" (click)="switchTab('categories')">Categories</button>
+      <button type="button" role="tab" [class.active]="activeTab === 'reviews'" (click)="switchTab('reviews')">Reviews</button>
+    </div>
+
+    @if (error) { <div class="alert alert-error">{{ error }}</div> }
+    @if (success) { <div class="alert alert-success">{{ success }}</div> }
+
+    @if (activeTab === 'parts') {
+      <section class="card panel">
+        <div class="panel-head">
+          <h2>All Spare Parts</h2>
+          <button type="button" class="btn btn-primary btn-sm" (click)="startCreate()">+ Add New Spare Part</button>
+        </div>
+
+        @if (loading) {
+          <p class="muted">Loading spare parts...</p>
+        } @else if (parts.length === 0) {
+          <p class="muted">No spare parts yet. Add your first part to get started.</p>
+        } @else {
+          <div class="table-wrap">
+            <table class="admin-table">
+              <thead>
+                <tr>
+                  <th>Part</th>
+                  <th>Category</th>
+                  <th>Brand / Model</th>
+                  <th>Availability</th>
+                  <th>Images</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                @for (part of parts; track part._id) {
+                  <tr>
+                    <td>
+                      <div class="part-cell">
+                        <img [src]="imageUrl(part.images[0]?.url)" [alt]="part.name" (error)="onImageError($event)" />
+                        <div>
+                          <strong>{{ part.name }}</strong>
+                          <small>{{ part.condition || 'Condition not specified' }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td>{{ categoryLabel(part.applianceCategory) }}</td>
+                    <td>{{ part.compatibleBrand || '-' }} @if (part.compatibleModel) { <small>/ {{ part.compatibleModel }}</small> }</td>
+                    <td>
+                      <div class="availability-cell">
+                        <input
+                          type="number"
+                          min="0"
+                          class="form-control count-input"
+                          [attr.aria-label]="'Availability for ' + part.name"
+                          [(ngModel)]="availabilityDrafts[part._id]"
+                        />
+                        <button type="button" class="btn btn-outline btn-sm" (click)="saveAvailability(part)">Save</button>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="image-thumbs">
+                        @for (image of part.images; track image._id || image.filename) {
+                          <div class="image-chip">
+                            <img [src]="imageUrl(image.url)" [alt]="image.alt || part.name" (error)="onImageError($event)" />
+                            <button type="button" title="Remove image" (click)="deleteImage(part, image._id)" aria-label="Remove image">&times;</button>
+                          </div>
+                        }
+                        <span class="muted">{{ part.images.length }}</span>
+                      </div>
+                    </td>
+                    <td>
+                      <div class="row-actions">
+                        <button type="button" class="btn btn-primary btn-sm" (click)="startEdit(part)">Edit</button>
+                        <button type="button" class="btn btn-danger btn-sm" (click)="deletePart(part)">Delete</button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
+      </section>
+    }
+
+    @if (activeTab === 'form') {
+      <section class="card panel">
+        <div class="panel-head">
+          <h2>{{ editingId ? 'Edit Spare Part' : 'Add New Spare Part' }}</h2>
+          <button type="button" class="btn btn-outline btn-sm" (click)="switchTab('parts')">Back to List</button>
+        </div>
+
+        <form (ngSubmit)="savePart()" novalidate>
+          <div class="form-group">
+            <label class="form-label" for="partName">Spare-part Name *</label>
+            <input id="partName" class="form-control" name="partName" [(ngModel)]="form.name" placeholder="e.g. Samsung Washing Machine Wash Motor" required />
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="partDescription">Description *</label>
+            <textarea id="partDescription" class="form-control" name="partDescription" rows="4" [(ngModel)]="form.description" placeholder="Describe compatibility, condition, and notable details" required></textarea>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="partCategory">Appliance Category *</label>
+              <select id="partCategory" class="form-select" name="partCategory" [(ngModel)]="form.applianceCategory" required>
+                @for (key of categoryKeys; track key) {
+                  <option [value]="key">{{ categoryLabels[key] }}</option>
+                }
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="partAvailability">Availability Count *</label>
+              <input id="partAvailability" type="number" min="0" class="form-control" name="partAvailability" [(ngModel)]="form.availabilityCount" required />
+              <p class="form-hint">Use 0 for out of stock. Never enter a negative value.</p>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label class="form-label" for="partBrand">Compatible Brand (optional)</label>
+              <input id="partBrand" class="form-control" name="partBrand" [(ngModel)]="form.compatibleBrand" placeholder="e.g. LG, Samsung, IFB" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="partModel">Compatible Model (optional)</label>
+              <input id="partModel" class="form-control" name="partModel" [(ngModel)]="form.compatibleModel" placeholder="e.g. WP950M, 6205" />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="partCondition">Condition (optional)</label>
+              <select id="partCondition" class="form-select" name="partCondition" [(ngModel)]="form.condition">
+                <option value="">Not specified</option>
+                <option value="New">New</option>
+                <option value="Refurbished">Refurbished</option>
+                <option value="Used - Good">Used - Good</option>
+                <option value="Used - Fair">Used - Fair</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label" for="partImages">Spare-part Images (JPG, PNG, WEBP, GIF; max 5 MB each)</label>
+            <input id="partImages" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" multiple (change)="onFilesSelected($event)" />
+            @if (selectedFiles.length) {
+              <ul class="selected-files">
+                @for (file of selectedFiles; track file.name + file.size; let i = $index) {
+                  <li>{{ file.name }} <button type="button" (click)="removeSelectedFile(i)" aria-label="Remove selected file">&times;</button></li>
+                }
+              </ul>
+            }
+          </div>
+
+          @if (editingPart) {
+            <div class="form-group">
+              <label class="form-label">Existing Images</label>
+              <div class="image-thumbs">
+                @for (image of editingPart.images; track image._id || image.filename) {
+                  <div class="image-chip">
+                    <img [src]="imageUrl(image.url)" [alt]="image.alt || editingPart.name" (error)="onImageError($event)" />
+                    <button type="button" title="Remove image" (click)="deleteImage(editingPart, image._id)" aria-label="Remove existing image">&times;</button>
+                  </div>
+                } @empty {
+                  <span class="muted">No images uploaded yet.</span>
+                }
+              </div>
+            </div>
+          }
+
+          <button type="submit" class="btn btn-primary btn-lg" [disabled]="saving">
+            {{ saving ? 'Saving...' : (editingId ? 'Update Spare Part' : 'Create Spare Part') }}
+          </button>
+        </form>
+      </section>
+    }
+
+    @if (activeTab === 'categories') {
+      <section class="card panel">
+        <div class="panel-head"><h2>Appliance Categories</h2></div>
+        <p class="muted">Only these three appliance categories are supported. Assign spare parts to the correct category using the Add / Edit form.</p>
+        <div class="grid-3">
+          @for (category of categories; track category.slug) {
+            <div class="category-admin card">
+              <img [src]="imageUrl(category.image)" [alt]="category.label" (error)="onImageError($event)" />
+              <h3>{{ category.label }}</h3>
+              <p><strong>{{ category.count }}</strong> listed parts &middot; <strong>{{ category.availableCount }}</strong> available</p>
+              <a class="btn btn-outline btn-sm" [routerLink]="['/search']" [queryParams]="{ category: category.slug }">View on Site</a>
+            </div>
+          }
+        </div>
+      </section>
+    }
+
+    @if (activeTab === 'reviews') {
+      <section class="card panel">
+        <div class="panel-head"><h2>Customer Reviews</h2></div>
+        @if (reviews.length === 0) {
+          <p class="muted">No customer reviews have been submitted yet.</p>
+        } @else {
+          <div class="review-admin-list">
+            @for (review of reviews; track review._id) {
+              <div class="review-admin card">
+                <div class="review-admin-head">
+                  <div>
+                    <strong>{{ review.customerName }}</strong>
+                    <span class="badge badge-neutral">{{ review.rating }} / 5</span>
+                    <span class="badge" [class.badge-success]="review.status === 'approved'" [class.badge-warning]="review.status === 'pending'" [class.badge-danger]="review.status === 'rejected'">{{ review.status }}</span>
+                  </div>
+                  <small class="muted">{{ review.createdAt | date: 'mediumDate' }}</small>
+                </div>
+                <p class="review-part">For: <strong>{{ reviewPartName(review) }}</strong></p>
+                <p>{{ review.comment }}</p>
+                <div class="row-actions">
+                  <button type="button" class="btn btn-primary btn-sm" (click)="updateReviewStatus(review, 'approved')">Approve</button>
+                  <button type="button" class="btn btn-outline btn-sm" (click)="updateReviewStatus(review, 'pending')">Pending</button>
+                  <button type="button" class="btn btn-outline btn-sm" (click)="updateReviewStatus(review, 'rejected')">Reject</button>
+                  <button type="button" class="btn btn-danger btn-sm" (click)="deleteReview(review)">Delete</button>
+                </div>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+  </div>
+</div>

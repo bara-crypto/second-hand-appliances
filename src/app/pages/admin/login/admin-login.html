@@ -1,0 +1,25 @@
+<section class="auth-page">
+  <div class="container">
+    <div class="auth-card card">
+      <span class="eyebrow">Restricted Access</span>
+      <h1>Admin Login</h1>
+      <p class="auth-subtitle">Sign in to manage spare parts, availability, images, and customer reviews.</p>
+
+      @if (error) { <div class="alert alert-error">{{ error }}</div> }
+
+      <form (ngSubmit)="login()" novalidate>
+        <div class="form-group">
+          <label class="form-label" for="adminIdentifier">Email</label>
+          <input id="adminIdentifier" type="email" class="form-control" name="identifier" [(ngModel)]="identifier" autocomplete="username" placeholder="admin@example.com" required />
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="adminPassword">Password</label>
+          <input id="adminPassword" type="password" class="form-control" name="password" [(ngModel)]="password" autocomplete="current-password" placeholder="Enter your password" required />
+        </div>
+        <button type="submit" class="btn btn-primary btn-lg auth-submit" [disabled]="loading">
+          {{ loading ? 'Signing in...' : 'Login' }}
+        </button>
+      </form>
+    </div>
+  </div>
+</section>

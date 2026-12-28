@@ -1,0 +1,18 @@
+<article class="part-card card">
+  <div class="part-image-wrap">
+    <img [src]="imageUrl" [alt]="part.name" loading="lazy" (error)="onImageError($event)" />
+    <span class="badge badge-neutral category-badge">{{ categoryLabel }}</span>
+  </div>
+  <div class="part-body">
+    <h3 class="part-title">{{ part.name }}</h3>
+    @if (part.compatibleBrand) {
+      <p class="part-meta">Brand: {{ part.compatibleBrand }}</p>
+    }
+    <span class="badge" [class.badge-success]="isAvailable" [class.badge-danger]="!isAvailable">
+      <span class="dot"></span>{{ availabilityText }}
+    </span>
+    <div class="part-actions">
+      <a class="btn btn-primary btn-sm" [routerLink]="['/spare-parts', part._id]">View Details</a>
+    </div>
+  </div>
+</article>

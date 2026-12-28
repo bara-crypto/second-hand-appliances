@@ -1,0 +1,138 @@
+<div class="container detail-page">
+  @if (loading) {
+    <app-loading />
+  } @else if (error) {
+    <div class="alert alert-error">{{ error }}</div>
+    <a class="btn btn-primary" routerLink="/search">Back to Spare Parts</a>
+  } @else if (part) {
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a routerLink="/">Home</a> / <a routerLink="/search">Search Spare Parts</a> /
+      <a [routerLink]="['/search']" [queryParams]="{ category: part.applianceCategory }">{{ categoryLabel }}</a> / <span>{{ part.name }}</span>
+    </nav>
+
+    <div class="detail-grid">
+      <div class="gallery card">
+        <div class="main-image">
+          <img [src]="selectedImage" [alt]="part.name" (error)="onImageError($event)" />
+        </div>
+        @if (part.images.length > 1) {
+          <div class="thumbnails">
+            @for (image of part.images; track image._id || image.filename) {
+              <button
+                type="button"
+                class="thumb"
+                [class.active]="selectedImage === imageUrl(image.url)"
+                (click)="selectedImage = imageUrl(image.url)"
+                [attr.aria-label]="'View image of ' + part.name"
+              >
+                <img [src]="imageUrl(image.url)" [alt]="image.alt || part.name" (error)="onImageError($event)" />
+              </button>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="detail-info">
+        <span class="badge badge-neutral">{{ categoryLabel }}</span>
+        <h1>{{ part.name }}</h1>
+
+        <span class="badge" [class.badge-success]="isAvailable" [class.badge-danger]="!isAvailable">
+          <span class="dot"></span>{{ availabilityText }}
+        </span>
+
+        <p class="description">{{ part.description }}</p>
+
+        <dl class="spec-list">
+          @if (part.compatibleBrand) {
+            <div><dt>Compatible Brand</dt><dd>{{ part.compatibleBrand }}</dd></div>
+          }
+          @if (part.compatibleModel) {
+            <div><dt>Compatible Model</dt><dd>{{ part.compatibleModel }}</dd></div>
+          }
+          @if (part.condition) {
+            <div><dt>Condition</dt><dd>{{ part.condition }}</dd></div>
+          }
+          <div><dt>Appliance Category</dt><dd>{{ categoryLabel }}</dd></div>
+        </dl>
+
+        <div class="contact-box card">
+          <h2>Interested in this spare part?</h2>
+          <p>Contact us directly to confirm compatibility, availability, and further details.</p>
+          <div class="contact-actions">
+            <a class="btn btn-accent" [href]="contact.phoneHref">Contact Us ({{ contact.phone }})</a>
+            <a class="btn btn-outline" [href]="enquiryMailto">Email Enquiry</a>
+            <a class="btn btn-outline" [routerLink]="['/contact']" [queryParams]="{ part: part.name }">Contact Page</a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="reviews-section">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Customer Feedback</span>
+          <h2>Customer Reviews</h2>
+          <p>
+            @if (averageRating !== null) {
+              Average {{ averageRating }} / 5 from {{ reviews.length }} approved {{ reviews.length === 1 ? 'review' : 'reviews' }}.
+            } @else {
+              No approved reviews yet for this spare part.
+            }
+          </p>
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="review-form card">
+          <h3>Write a Review</h3>
+          @if (reviewSuccess) { <div class="alert alert-success">{{ reviewSuccess }}</div> }
+          @if (reviewError) { <div class="alert alert-error">{{ reviewError }}</div> }
+          <form (ngSubmit)="submitReview()" novalidate>
+            <div class="form-group">
+              <label class="form-label" for="reviewName">Your Name</label>
+              <input id="reviewName" class="form-control" name="reviewName" [(ngModel)]="reviewName" placeholder="Enter your name" required />
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reviewRating">Rating</label>
+              <select id="reviewRating" class="form-select" name="reviewRating" [(ngModel)]="reviewRating">
+                <option [ngValue]="5">5 - Excellent</option>
+                <option [ngValue]="4">4 - Good</option>
+                <option [ngValue]="3">3 - Average</option>
+                <option [ngValue]="2">2 - Below Average</option>
+                <option [ngValue]="1">1 - Poor</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="reviewComment">Your Review</label>
+              <textarea id="reviewComment" class="form-control" name="reviewComment" rows="4" [(ngModel)]="reviewComment" placeholder="Share your experience with this spare part" required></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" [disabled]="reviewSubmitting">
+              {{ reviewSubmitting ? 'Submitting...' : 'Submit Review' }}
+            </button>
+          </form>
+        </div>
+
+        <div class="review-list">
+          @if (reviews.length === 0) {
+            <div class="card empty-reviews">
+              <p>Be the first to share your experience. Reviews are displayed after submission.</p>
+            </div>
+          } @else {
+            @for (review of reviews; track review._id) {
+              <article class="card review-item">
+                <div class="review-head">
+                  <strong>{{ review.customerName }}</strong>
+                  <span class="stars" [attr.aria-label]="review.rating + ' out of 5 stars'">
+                    @for (star of stars(review.rating); track star) { <span aria-hidden="true">&#9733;</span> }
+                  </span>
+                </div>
+                <p class="review-text">{{ review.comment }}</p>
+                <small class="review-date">{{ formatDate(review.createdAt) }}</small>
+              </article>
+            }
+          }
+        </div>
+      </div>
+    </section>
+  }
+</div>

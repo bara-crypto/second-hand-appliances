@@ -1,0 +1,16 @@
+<form class="search-bar" (ngSubmit)="onSearch()" role="search">
+  <svg class="search-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+    <circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" />
+  </svg>
+  <input
+    type="search"
+    name="q"
+    [placeholder]="placeholder"
+    [(ngModel)]="value"
+    aria-label="Search spare parts"
+  />
+  @if (value) {
+    <button type="button" class="clear-btn" (click)="clear()" aria-label="Clear search">&times;</button>
+  }
+  <button type="submit" class="btn btn-accent">{{ buttonLabel }}</button>
+</form>

@@ -1,0 +1,31 @@
+<header class="site-navbar">
+  <div class="container nav-inner">
+    <a class="brand" routerLink="/" (click)="closeMenu()" aria-label="Universal Aircons Home">
+      <span class="brand-icon">
+        <img src="assets/Sample Images/machine image/company-icon.jpeg" alt="Universal Aircons logo" />
+      </span>
+      <span class="brand-text">
+        <strong>Universal Aircons</strong>
+        <small>Second-Hand Appliance Spares</small>
+      </span>
+    </a>
+
+    <button class="menu-toggle" type="button" (click)="toggleMenu()" [attr.aria-expanded]="menuOpen()" aria-label="Toggle navigation">
+      <span></span><span></span><span></span>
+    </button>
+
+    <nav class="nav-links" [class.open]="menuOpen()" aria-label="Main navigation">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }" (click)="closeMenu()">Home</a>
+      <a routerLink="/search" routerLinkActive="active" (click)="closeMenu()">Search Spare Parts</a>
+      <a routerLink="/contact" routerLinkActive="active" (click)="closeMenu()">Contact Us</a>
+      <a class="nav-build" routerLink="/build-your-website" routerLinkActive="active" (click)="closeMenu()">Build Your Website</a>
+
+      @if (auth.isAuthenticated) {
+        <a routerLink="/admin/dashboard" routerLinkActive="active" (click)="closeMenu()">Admin Dashboard</a>
+        <button type="button" class="btn btn-outline btn-sm nav-logout" (click)="logout()">Logout</button>
+      } @else {
+        <a class="btn btn-accent btn-sm nav-admin" routerLink="/admin/login" (click)="closeMenu()">Admin Login</a>
+      }
+    </nav>
+  </div>
+</header>

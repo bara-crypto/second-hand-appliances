@@ -1,0 +1,67 @@
+<section class="contact-header">
+  <div class="container">
+    <span class="eyebrow">Get in Touch</span>
+    <h1>Contact Us</h1>
+    <p>Have a spare part in mind? Call or email us with your appliance make and model to check availability and details.</p>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    @if (enquiryPart) {
+      <div class="alert alert-info">
+        Enquiring about <strong>{{ enquiryPart }}</strong>? Mention this part name when you call or email us.
+      </div>
+    }
+
+    <div class="grid-2 contact-grid">
+      <div class="contact-cards">
+        <div class="card contact-card">
+          <span class="contact-icon" aria-hidden="true">&#9742;</span>
+          <div>
+            <h2>Contact Number</h2>
+            <a class="contact-value" [href]="contact.phoneHref">{{ contact.phone }}</a>
+            <p class="contact-hint">Click to call us directly about spare-part availability.</p>
+          </div>
+        </div>
+
+        <div class="card contact-card">
+          <span class="contact-icon" aria-hidden="true">&#9993;</span>
+          <div>
+            <h2>Email</h2>
+            <a class="contact-value" [href]="enquiryMailto">{{ contact.email }}</a>
+            <p class="contact-hint">Send your appliance brand, model, and required part details.</p>
+          </div>
+        </div>
+
+        <div class="card contact-card">
+          <span class="contact-icon" aria-hidden="true">&#9881;</span>
+          <div>
+            <h2>Browsing Spare Parts?</h2>
+            <p class="contact-hint">Explore washing machine, refrigerator, and AC spare parts first, then contact us to enquire.</p>
+            <a class="btn btn-primary btn-sm" routerLink="/search">Search Spare Parts</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="card map-card">
+        <h2>Find Us</h2>
+        <div class="map-frame">
+          <iframe
+            [src]="mapUrl"
+            width="600"
+            height="450"
+            style="border:0;"
+            allowfullscreen
+            loading="lazy"
+            referrerpolicy="strict-origin-when-cross-origin"
+            title="Business location map"
+          ></iframe>
+        </div>
+        <a class="btn btn-outline btn-sm" [href]="contact.mapLinkUrl" target="_blank" rel="noopener noreferrer">
+          Open in Google Maps
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

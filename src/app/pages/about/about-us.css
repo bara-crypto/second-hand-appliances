@@ -1,0 +1,15 @@
+.about-header { background: linear-gradient(120deg, var(--brand-900), var(--brand-700)); color: #fff; padding: 3rem 0; }
+.about-header h1 { color: #fff; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.about-header p { color: #d0e2f3; max-width: 680px; margin: 0; }
+.stat-card { padding: 1.5rem; }
+.stat-value { display: block; font-size: 1.55rem; font-weight: 800; color: var(--accent-600); margin-bottom: 0.5rem; line-height: 1.25; }
+.stat-card h3 { font-size: 1.05rem; margin-bottom: 0.35rem; }
+.stat-card p { font-size: 0.88rem; color: var(--ink-500); margin: 0; }
+.gallery-grid { align-items: start; }
+.gallery-card { margin: 0; overflow: hidden; }
+.gallery-frame { aspect-ratio: 4 / 3; overflow: hidden; background: #eaf1f8; }
+.gallery-frame img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.25s ease; }
+.gallery-card:hover .gallery-frame img { transform: scale(1.04); }
+.gallery-card figcaption { padding: 0.85rem 1rem; font-size: 0.88rem; font-weight: 700; color: var(--ink-700); }
+.about-cta { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.about-cta p { color: var(--ink-500); margin: 0; }

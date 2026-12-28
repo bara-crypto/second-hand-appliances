@@ -1,0 +1,16 @@
+.contact-header { background: linear-gradient(120deg, var(--brand-900), var(--brand-700)); color: #fff; padding: 3rem 0; }
+.contact-header h1 { color: #fff; font-size: clamp(1.8rem, 4vw, 2.5rem); }
+.contact-header p { color: #d0e2f3; max-width: 680px; margin: 0; }
+.contact-grid { align-items: start; }
+.contact-cards { display: grid; gap: 1rem; }
+.contact-card { padding: 1.5rem; display: flex; gap: 1rem; align-items: flex-start; }
+.contact-icon {
+  width: 46px; height: 46px; flex-shrink: 0; border-radius: 12px; display: grid; place-items: center;
+  background: #eaf3fb; color: var(--brand-700); font-size: 1.35rem;
+}
+.contact-card h2 { font-size: 1.05rem; margin-bottom: 0.25rem; }
+.contact-value { font-size: 1.2rem; font-weight: 800; color: var(--brand-700); }
+.contact-hint { font-size: 0.88rem; color: var(--ink-500); margin: 0.35rem 0 0; }
+.map-card { padding: 1.5rem; }
+.map-frame { position: relative; width: 100%; aspect-ratio: 4 / 3; margin: 1rem 0; border-radius: 10px; overflow: hidden; background: #eef3f8; }
+.map-frame iframe { width: 100%; height: 100%; border: 0; }

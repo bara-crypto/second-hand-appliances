@@ -1,0 +1,6 @@
+.auth-page { padding: 3.5rem 0; display: flex; justify-content: center; }
+.auth-card { width: 100%; max-width: 460px; padding: 2rem; }
+.auth-card h1 { font-size: 1.85rem; }
+.auth-subtitle { color: var(--ink-500); font-size: 0.92rem; }
+.auth-submit { width: 100%; margin-top: 0.5rem; }
+.auth-footer { margin: 1.25rem 0 0; font-size: 0.86rem; color: var(--ink-500); text-align: center; }

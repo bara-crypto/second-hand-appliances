@@ -1,0 +1,141 @@
+<section class="dev-header">
+  <div class="container dev-hero-grid">
+    <div class="dev-hero-copy">
+      <span class="eyebrow">Build Your Website</span>
+      <h1>Need a Website Like This?</h1>
+      <p>
+        This website was designed and built as a complete spare-parts catalog with search, categories,
+        enquiries, and an admin dashboard. Reach out to discuss a website for your own business.
+      </p>
+      <div class="dev-hero-actions">
+        <a class="btn btn-accent" [routerLink]="builtSiteUrl">View Built Website</a>
+        <a class="btn btn-light" href="#developer-contact">Contact Developer</a>
+      </div>
+    </div>
+    <figure class="dev-portrait">
+      <div class="dev-portrait-frame">
+        <img
+          src="assets/About Developer/developer image with white bg.jpg"
+          alt="Sanjay Balu — Developer"
+          title="Sanjay Balu — Developer"
+        />
+      </div>
+      <figcaption>Sanjay Balu — Developer</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Profile &amp; Perks</span>
+        <h2>Background &amp; Credentials</h2>
+        <p>Education, research, and industry experience behind the build.</p>
+      </div>
+    </div>
+    <div class="grid-2">
+      <div class="card perk-card">
+        <div class="perk-body">
+          <span class="eyebrow">College</span>
+          <h3>VIT, Vellore</h3>
+          <p>Vellore Institute of Technology, Vellore.</p>
+        </div>
+        <figure class="perk-logo">
+          <img
+            src="assets/About Developer/VIT - Vellore Logo.jpg"
+            alt="VIT, Vellore"
+            title="VIT, Vellore"
+            loading="lazy"
+          />
+          <figcaption>VIT, Vellore</figcaption>
+        </figure>
+      </div>
+
+      <div class="card perk-card">
+        <div class="perk-body">
+          <span class="eyebrow">Course</span>
+          <h3>M.TECH Software Engineer</h3>
+          <p>Master of Technology in Software Engineering.</p>
+        </div>
+      </div>
+
+      <div class="card perk-card">
+        <div class="perk-body">
+          <span class="eyebrow">Patent Published</span>
+          <h3>1 Patent Published</h3>
+          <p>One published patent to date.</p>
+        </div>
+      </div>
+
+      <div class="card perk-card">
+        <div class="perk-body">
+          <span class="eyebrow">Internship Company</span>
+          <h3>Valsco</h3>
+          <p>Internship experience at Valsco.</p>
+        </div>
+        <figure class="perk-logo">
+          <img
+            src="assets/About Developer/valsco company logo.png"
+            alt="Valsco — Internship company"
+            title="Valsco — Internship company"
+            loading="lazy"
+          />
+          <figcaption>Valsco — Internship company</figcaption>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Websites We Build</span>
+        <h2>Built Website</h2>
+        <p>One website built so far — click to open it.</p>
+      </div>
+    </div>
+    <a class="card website-card" [routerLink]="builtSiteUrl">
+      <figure class="website-figure">
+        <div class="website-frame">
+          <img
+            src="assets/About Developer/Website Builded Image/Universal Aircon Website Image.png"
+            alt="Universal Aircons — website built by the developer"
+            title="Universal Aircons — website built by the developer"
+            loading="lazy"
+          />
+        </div>
+        <figcaption>Universal Aircons — website built by the developer</figcaption>
+      </figure>
+      <div class="website-copy">
+        <h3>Universal Aircons</h3>
+        <p>
+          Second-hand appliance spare-parts website with search and category filters, part details,
+          contact enquiries, and an admin dashboard.
+        </p>
+        <span class="btn btn-primary btn-sm">Open Website &rarr;</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<section id="developer-contact" class="dev-contact">
+  <div class="container dev-contact-inner">
+    <div>
+      <span class="eyebrow">Contact</span>
+      <h2>Get in Touch with the Developer</h2>
+      <p>Questions about a website build? Send an email or give a call.</p>
+    </div>
+    <div class="dev-contact-links">
+      <a class="btn btn-accent" [href]="'mailto:' + email">{{ email }}</a>
+      <a class="btn btn-light" [href]="phoneHref">{{ phone }}</a>
+      <div>
+        <a class="dev-linkedin" [href]="linkedinUrl" target="_blank" rel="noopener noreferrer">
+          www.linkedin.com/in/sanjaybalusd
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

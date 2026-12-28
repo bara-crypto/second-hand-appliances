@@ -1,199 +1,221 @@
-const mongoose = require('mongoose');
 require('dotenv').config();
-const { WashingMachine, AC, Fridge } = require('./src/models/Item');
+const fs = require('fs');
+const path = require('path');
+const connectDB = require('./config/database');
+const SparePart = require('./models/SparePart');
+const { uploadImageToImgbb } = require('./utils/imgbb');
 
-const sampleData = {
-    washingMachines: [
-        {
-            id: 1,
-            name: "Samsung 7kg Fully Automatic",
-            price: 15000,
-            Description: "Fully automatic front load washing machine with digital inverter",
-            Spec: { ton: 0, star: 5, year_of_use: 2 },
-            Image: ["samsung_wm_1.jpg", "samsung_wm_2.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 2,
-            name: "LG 6.5kg Semi Automatic",
-            price: 8500,
-            Description: "Semi-automatic top load washing machine, budget friendly",
-            Spec: { ton: 0, star: 3, year_of_use: 3 },
-            Image: ["lg_wm_1.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 3,
-            name: "Whirlpool 7.5kg Supreme Care",
-            price: 22000,
-            Description: "Premium front load with 6th sense technology",
-            Spec: { ton: 0, star: 5, year_of_use: 1 },
-            Image: ["whirlpool_wm_1.jpg", "whirlpool_wm_2.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 4,
-            name: "Bosch 8kg Logixx 8",
-            price: 35000,
-            Description: "German engineered with VarioDrum technology",
-            Spec: { ton: 0, star: 5, year_of_use: 1 },
-            Image: ["bosch_wm_1.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 5,
-            name: "IFB 6kg Venus",
-            price: 18000,
-            Description: "Fully automatic with 3D wash technology",
-            Spec: { ton: 0, star: 4, year_of_use: 2 },
-            Image: ["ifb_wm_1.jpg", "ifb_wm_2.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        }
-    ],
-    acs: [
-        {
-            id: 101,
-            name: "Split AC 1.5 Ton",
-            price: 32000,
-            Description: "1.5 ton split AC with inverter technology",
-            Spec: { ton: 1.5, star: 5, year_of_use: 1 },
-            Image: ["split_ac_1.jpg", "split_ac_2.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 102,
-            name: "Window AC 1 Ton",
-            price: 18000,
-            Description: "Compact window AC perfect for small rooms",
-            Spec: { ton: 1, star: 3, year_of_use: 3 },
-            Image: ["window_ac_1.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 103,
-            name: "Split AC 2 Ton",
-            price: 45000,
-            Description: "2 ton split AC for large rooms, inverter ready",
-            Spec: { ton: 2, star: 5, year_of_use: 2 },
-            Image: ["split_ac_2ton_1.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 104,
-            name: "Cassette AC 2.5 Ton",
-            price: 65000,
-            Description: "Ceiling cassette AC for commercial spaces",
-            Spec: { ton: 2.5, star: 4, year_of_use: 2 },
-            Image: ["cassette_ac_1.jpg", "cassette_ac_2.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 105,
-            name: "Inverter AC 1 Ton",
-            price: 28000,
-            Description: "Energy efficient inverter AC with rapid cooling",
-            Spec: { ton: 1, star: 5, year_of_use: 1 },
-            Image: ["inverter_ac_1.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        }
-    ],
-    fridges: [
-        {
-            id: 201,
-            name: "Samsung 253L Frost Free",
-            price: 24000,
-            Description: "253 liter frost free double door refrigerator",
-            Spec: { ton: 0, star: 3, year_of_use: 2 },
-            Image: ["samsung_fridge_1.jpg", "samsung_fridge_2.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 202,
-            name: "LG 260L Direct Cool",
-            price: 19000,
-            Description: "260 liter direct cool single door",
-            Spec: { ton: 0, star: 4, year_of_use: 3 },
-            Image: ["lg_fridge_1.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 203,
-            name: "Whirlpool 340L Frost Free",
-            price: 32000,
-            Description: "340 liter frost free triple door with inverter",
-            Spec: { ton: 0, star: 5, year_of_use: 1 },
-            Image: ["whirlpool_fridge_1.jpg", "whirlpool_fridge_2.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 204,
-            name: "Godrej 190L Direct Cool",
-            price: 14000,
-            Description: "Compact single door for bachelors/couples",
-            Spec: { ton: 0, star: 2, year_of_use: 4 },
-            Image: ["godrej_fridge_1.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        },
-        {
-            id: 205,
-            name: "Bosch 324L Multi Door",
-            price: 55000,
-            Description: "Premium multi door with VitaFresh technology",
-            Spec: { ton: 0, star: 5, year_of_use: 1 },
-            Image: ["bosch_fridge_1.jpg", "bosch_fridge_2.jpg"],
-            IsViewAble: true,
-            IsImageExists: true
-        }
-    ]
+const MIME_TYPES = {
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
 };
 
-const uploadData = async () => {
-    try {
-        const localUri = `${process.env.MONGODB_LOCAL}/${process.env.MONGODB_LOCAL_DB_NAME}`;
-        await mongoose.connect(localUri);
-        console.log('Connected to MongoDB');
+const parts = [
+  {
+    slug: 'washing-machine-drum-spider-ifb-7kg',
+    name: 'Drum Spider for IFB 7kg Washing Machine',
+    description: 'Replacement drum spider suitable for IFB 7kg front-load washing machines (6205 / 6206 series). Tested and cleaned before listing. Please confirm your model number before enquiring.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'IFB',
+    compatibleModel: '6205, 6206 (7kg)',
+    condition: 'Used - Good',
+    availabilityCount: 3,
+    images: ['assets/Sample Images/Drum-Spider-Compatible-with-IFB-7kg-6205-6206.webp'],
+  },
+  {
+    slug: 'lg-semi-automatic-pcb-wp950m-wp1022m',
+    name: 'LG Semi-Automatic PCB (WP950M / WP1022M)',
+    description: 'Washed and tested main control PCB for LG semi-automatic washing machines. Check the part code on your existing board to confirm compatibility.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'LG',
+    compatibleModel: 'WP950M, WP1022M',
+    condition: 'Refurbished',
+    availabilityCount: 5,
+    images: ['assets/Sample Images/LG-Semi-Automatic-PCB-WP950M-WP1022M-768x770.webp'],
+  },
+  {
+    slug: 'samsung-dryer-spin-motor',
+    name: 'Samsung Dryer / Spin Motor',
+    description: 'Genuine pre-owned spin and dryer motor removed from a working Samsung washing machine. Suitable for selected Samsung semi-automatic and front-load models.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'Samsung',
+    compatibleModel: 'Selected Samsung models',
+    condition: 'Used - Good',
+    availabilityCount: 2,
+    images: ['assets/Sample Images/SAMSUNG-DRYER-MOTOR-SPIN-MOTOR-768x770.webp'],
+  },
+  {
+    slug: 'samsung-washing-machine-wash-motor',
+    name: 'Samsung Washing Machine Wash Motor',
+    description: 'Original wash motor in working condition, cleaned and checked. Contact us with your complete model number to verify fitment.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'Samsung',
+    compatibleModel: 'Selected Samsung models',
+    condition: 'Used - Good',
+    availabilityCount: 1,
+    images: ['assets/Sample Images/SAMSUNG-WASHING-MACHINE-WASH-MOTOR.webp'],
+  },
+  {
+    slug: 'universal-spin-bellow',
+    name: 'Universal Spin Bellow',
+    description: 'Rubber spin bellow suitable for many top-loading washing machines. Durable replacement part available in limited stock.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'Universal',
+    compatibleModel: 'Most top-load machines',
+    condition: 'New',
+    availabilityCount: 12,
+    images: ['assets/Sample Images/Spin-Bellow-Universal-768x770.webp'],
+  },
+  {
+    slug: 'samsung-spin-timer',
+    name: 'Spin Timer for Samsung (Red / Sky Blue)',
+    description: '5-minute spin timer in red and sky-blue colour coding for compatible Samsung washing machines.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'Samsung',
+    compatibleModel: 'Colour code red / sky blue',
+    condition: 'Used - Good',
+    availabilityCount: 4,
+    images: ['assets/Sample Images/Spin-Timer-Suitable-For-Samsung-Colour-Code-Red-And-Sky-Blue-5-Minutes-768x770.webp'],
+  },
+  {
+    slug: '3-pin-pressure-sensor-videocon-electrolux-kelvinator',
+    name: '3-Pin Pressure Sensor (Videocon / Electrolux / Kelvinator)',
+    description: 'Washing machine water-level pressure sensor with three pins. Fits selected Videocon, Electrolux, and Kelvinator models.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'Videocon / Electrolux / Kelvinator',
+    compatibleModel: 'Selected 3-pin models',
+    condition: 'Used - Good',
+    availabilityCount: 6,
+    images: ['assets/Sample Images/WASHING-MACHINE-3PIN-PRESSURE-SENSOR-SUITABLE-FOR-VIDEOCON-_-ELECTROLUX_Kelvinator-768x770.webp'],
+  },
+  {
+    slug: 'universal-washing-machine-belt',
+    name: 'Universal Washing Machine Drive Belt',
+    description: 'Drive belt suitable for Videocon, LG, Onida, Samsung, Whirlpool, Electrolux, Godrej, and Haier washing machines. Check belt size before ordering.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'Universal',
+    compatibleModel: 'Videocon, LG, Onida, Samsung, Whirlpool, Electrolux, Godrej, Haier',
+    condition: 'New',
+    availabilityCount: 8,
+    images: ['assets/Sample Images/Washing-Machine-Belt-Suitable-For-VideoconL.G.OnidaSamsungWhirlpoolElectroluxGodrejHaier.webp'],
+  },
+  {
+    slug: 'whirlpool-splash-pcb-fp55-aqua',
+    name: 'Whirlpool Splash PCB (FP55 Aqua)',
+    description: 'Control PCB recovered from a working Whirlpool FP55 Aqua washing machine, cleaned and tested for splash-proof operation.',
+    applianceCategory: 'washing-machine',
+    compatibleBrand: 'Whirlpool',
+    compatibleModel: 'FP55 Aqua',
+    condition: 'Refurbished',
+    availabilityCount: 0,
+    images: ['assets/Sample Images/Whirlpool-Splash-PCB-FP55-Aqua-768x770.webp'],
+  },
+  {
+    slug: 'godrej-compressor-type-g1',
+    name: 'Godrej Compressor (Type G1)',
+    description: 'Pre-owned compressor removed from a working appliance. Ideal for refrigerator or AC repair after testing by a qualified technician.',
+    applianceCategory: 'refrigerator',
+    compatibleBrand: 'Godrej',
+    compatibleModel: 'Type G1',
+    condition: 'Used - Good',
+    availabilityCount: 2,
+    images: ['assets/Sample Images/Godrej-Compressor-Type-G-1-768x770.webp'],
+  },
+  {
+    slug: 'refrigerator-shelf-and-tray-set',
+    name: 'Refrigerator Shelf & Tray Set',
+    description: 'Replacement interior shelf and tray set for selected single-door and double-door refrigerators. Contact us with dimensions for availability.',
+    applianceCategory: 'refrigerator',
+    compatibleBrand: 'Multiple brands',
+    compatibleModel: 'Selected models',
+    condition: 'Used - Good',
+    availabilityCount: 0,
+    images: ['assets/Sample Images/machine image/refrigerator-1.png'],
+  },
+  {
+    slug: 'split-ac-remote-and-control-board',
+    name: 'Split AC Remote & Control Board',
+    description: 'Working remote handset and indoor control board for selected split air conditioners. Enquire with your AC model for matching parts.',
+    applianceCategory: 'ac',
+    compatibleBrand: 'Multiple brands',
+    compatibleModel: 'Selected split ACs',
+    condition: 'Used - Good',
+    availabilityCount: 3,
+    images: ['assets/Sample Images/machine image/AC-1.png'],
+  },
+  {
+    slug: 'ac indoor-fan-motor-and-blower',
+    name: 'AC Indoor Fan Motor & Blower',
+    description: 'Indoor unit fan motor and blower assembly from a working split AC. Technician verification recommended before installation.',
+    applianceCategory: 'ac',
+    compatibleBrand: 'Multiple brands',
+    compatibleModel: 'Selected 1 / 1.5 ton split ACs',
+    condition: 'Refurbished',
+    availabilityCount: 1,
+    images: ['assets/Sample Images/machine image/split-ac-2.webp'],
+  },
+];
 
-        console.log('Clearing existing data...');
-        await WashingMachine.deleteMany({});
-        await AC.deleteMany({});
-        await Fridge.deleteMany({});
+const resolveLocalImage = (assetUrl) => {
+  const relative = assetUrl.replace(/^assets\//, '');
+  return path.resolve(__dirname, '..', 'src', 'assets', relative);
+};
 
-        console.log('Inserting Washing Machines...');
-        await WashingMachine.insertMany(sampleData.washingMachines);
-        console.log(`Inserted ${sampleData.washingMachines.length} washing machines`);
+const toImageDoc = async (assetUrl, alt) => {
+  if (/^https?:\/\//i.test(assetUrl)) {
+    return { filename: assetUrl.split('/').pop() || 'image', url: assetUrl, alt, provider: 'imgbb' };
+  }
 
-        console.log('Inserting ACs...');
-        await AC.insertMany(sampleData.acs);
-        console.log(`Inserted ${sampleData.acs.length} ACs`);
+  if (assetUrl.startsWith('assets/Sample Images/machine image/')) {
+    return { filename: assetUrl.split('/').pop(), url: assetUrl, alt, provider: 'local' };
+  }
 
-        console.log('Inserting Fridges...');
-        await Fridge.insertMany(sampleData.fridges);
-        console.log(`Inserted ${sampleData.fridges.length} fridges`);
+  const filePath = resolveLocalImage(assetUrl);
+  if (!fs.existsSync(filePath)) {
+    throw new Error(`Local image not found for seed: ${assetUrl} (${filePath})`);
+  }
 
-        console.log('\n✅ All sample data uploaded successfully!');
-        console.log(`Total: ${sampleData.washingMachines.length + sampleData.acs.length + sampleData.fridges.length} items`);
+  const ext = path.extname(filePath).toLowerCase();
+  const buffer = fs.readFileSync(filePath);
+  const uploaded = await uploadImageToImgbb(
+    { buffer, originalname: path.basename(filePath), mimetype: MIME_TYPES[ext] || 'image/jpeg' },
+    { alt, filename: path.basename(filePath) }
+  );
+  return { ...uploaded, alt, provider: 'imgbb' };
+};
 
-        await mongoose.connection.close();
-        console.log('Database connection closed');
-        process.exit(0);
-    } catch (error) {
-        console.error('Error uploading data:', error.message);
-        process.exit(1);
+const seed = async () => {
+  try {
+    await connectDB();
+    for (const item of parts) {
+      const existing = await SparePart.findOne({ slug: item.slug }).select('images');
+      const existingImages = existing?.images || [];
+      const canReuse =
+        item.images.length === existingImages.length &&
+        existingImages.length > 0 &&
+        existingImages.every((img) => typeof img.url === 'string' && /^https?:\/\//i.test(img.url));
+
+      const images = canReuse
+        ? existingImages.map((img) => (img.toObject ? img.toObject() : img))
+        : await Promise.all(item.images.map((url) => toImageDoc(url, item.name)));
+
+      await SparePart.findOneAndUpdate(
+        { slug: item.slug },
+        { $set: { ...item, images } },
+        { upsert: true, new: true, runValidators: true }
+      );
+      console.log(`${canReuse ? 'Kept' : 'Uploaded'} images for: ${item.slug}`);
     }
+    console.log(`Seeded ${parts.length} spare parts.`);
+    console.log('No reviews were created (fake reviews are never generated).');
+    process.exit(0);
+  } catch (error) {
+    console.error('Seed failed:', error.message);
+    process.exit(1);
+  }
 };
 
-uploadData();
+seed();

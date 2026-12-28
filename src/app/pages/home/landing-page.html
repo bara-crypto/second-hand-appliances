@@ -1,0 +1,96 @@
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <span class="eyebrow hero-eyebrow">Washing Machines &middot; Refrigerators &middot; Air Conditioners</span>
+      <h1>Second Hand Spare Parts for Your Appliances</h1>
+      <p class="hero-description">
+        Browse second-hand spare parts for washing machines, refrigerators, and air conditioners.
+        We list availability and compatibility details — contact us directly to enquire about a part and get full information.
+      </p>
+      <div class="hero-search">
+        <app-search-bar (search)="onSearch($event)" placeholder="Search spare parts by name, brand, or model..." />
+      </div>
+      <div class="hero-actions">
+        <a class="btn btn-accent btn-lg" routerLink="/search">Explore Spare Parts</a>
+        <a class="btn btn-light btn-lg" [href]="contact.phoneHref">Call {{ contact.phone }}</a>
+      </div>
+      <p class="hero-note">No prices listed online. Call or email us for spare-part availability and enquiries.</p>
+    </div>
+    <div class="hero-visual" aria-hidden="true">
+      <img src="assets/Sample Images/machine image/Top-Loading-Washing-Machine-2.png" alt="" />
+      <img src="assets/Sample Images/machine image/fridge-2.jpg" alt="" />
+      <img src="assets/Sample Images/machine image/split-ac-2.webp" alt="" />
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Browse by Appliance</span>
+        <h2>Appliance Categories</h2>
+        <p>Choose your appliance type to find matching second-hand spare parts.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      @for (category of categories; track category.slug) {
+        <a class="category-card card" [routerLink]="['/search']" [queryParams]="{ category: category.slug }">
+          <div class="category-img">
+            <img [src]="categoryImage(category)" [alt]="category.label" loading="lazy" (error)="onImageError($event, category)" />
+          </div>
+          <div class="category-body">
+            <h3>{{ category.label }}</h3>
+            <p>{{ category.count }} listed {{ category.count === 1 ? 'part' : 'parts' }} &middot; {{ category.availableCount }} available</p>
+            <span class="btn btn-outline btn-sm">View Spare Parts &rarr;</span>
+          </div>
+        </a>
+      }
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <span class="eyebrow">Live Inventory</span>
+        <h2>Available Spare Parts</h2>
+        <p>Selected parts currently listed. Use the search page to filter by category, availability, and more.</p>
+      </div>
+      <a class="btn btn-outline" routerLink="/search">View All Spare Parts</a>
+    </div>
+
+    @if (loading) {
+      <app-loading />
+    } @else if (error) {
+      <div class="alert alert-error">{{ error }}</div>
+    } @else if (featuredParts.length === 0) {
+      <div class="empty-box card">
+        <h3>No spare parts listed yet</h3>
+        <p>Please check back soon or contact us to enquire about specific parts.</p>
+        <a class="btn btn-primary" routerLink="/contact">Contact Us</a>
+      </div>
+    } @else {
+      <div class="grid-4">
+        @for (part of featuredParts; track part._id) {
+          <app-spare-part-card [part]="part" />
+        }
+      </div>
+    }
+  </div>
+</section>
+
+<section class="contact-cta">
+  <div class="container contact-cta-inner">
+    <div>
+      <span class="eyebrow">Need a Specific Part?</span>
+      <h2>Contact us for availability &amp; compatibility</h2>
+      <p>Tell us your appliance brand and model, and we will help you find the right second-hand spare part.</p>
+    </div>
+    <div class="contact-cta-actions">
+      <a class="btn btn-accent btn-lg" [href]="contact.phoneHref">{{ contact.phone }}</a>
+      <a class="btn btn-light btn-lg" routerLink="/contact">Contact Us</a>
+    </div>
+  </div>
+</section>

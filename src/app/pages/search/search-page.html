@@ -1,0 +1,116 @@
+<section class="search-header">
+  <div class="container">
+    <span class="eyebrow">Spare Parts Catalogue</span>
+    <h1>Search Spare Parts</h1>
+    <p>Find second-hand spare parts for washing machines, refrigerators, and ACs. Contact us for pricing and availability details.</p>
+    <app-search-bar [value]="q" (search)="onSearch($event)" placeholder="Search name, description, brand, or model..." />
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container search-layout">
+    <aside class="filters card" aria-label="Spare part filters">
+      <div class="filters-head">
+        <h2>Filters</h2>
+        <button type="button" class="clear-link" (click)="clearSearch()">Clear all</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="categoryFilter">Appliance Category</label>
+        <select id="categoryFilter" class="form-select" [(ngModel)]="category" (ngModelChange)="onFilterChange()">
+          <option value="all">All Categories</option>
+          <option value="washing-machine">Washing Machine</option>
+          <option value="refrigerator">Refrigerator</option>
+          <option value="ac">AC</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="availabilityFilter">Availability</label>
+        <select id="availabilityFilter" class="form-select" [(ngModel)]="availability" (ngModelChange)="onFilterChange()">
+          <option value="all">Any Availability</option>
+          <option value="available">Available</option>
+          <option value="out-of-stock">Out of Stock</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="conditionFilter">Condition</label>
+        <select id="conditionFilter" class="form-select" [(ngModel)]="condition" (ngModelChange)="onFilterChange()">
+          <option value="all">Any Condition</option>
+          <option value="New">New</option>
+          <option value="Refurbished">Refurbished</option>
+          <option value="Used - Good">Used - Good</option>
+          <option value="Used - Fair">Used - Fair</option>
+        </select>
+      </div>
+
+      @if (brands.length) {
+        <div class="form-group">
+          <label class="form-label" for="brandFilter">Compatible Brand</label>
+          <select id="brandFilter" class="form-select" [(ngModel)]="brand" (ngModelChange)="onFilterChange()">
+            <option value="all">All Brands</option>
+            @for (brandOption of brands; track brandOption) {
+              <option [value]="brandOption">{{ brandOption }}</option>
+            }
+          </select>
+        </div>
+      }
+    </aside>
+
+    <div class="results">
+      <div class="results-bar card">
+        <div>
+          <strong>{{ pagination.total }}</strong> {{ pagination.total === 1 ? 'spare part' : 'spare parts' }} found
+          @if (q) { <span class="query-tag">for "{{ q }}"</span> }
+        </div>
+        <div class="sort-control">
+          <label class="form-label" for="sortSelect">Sort by</label>
+          <select id="sortSelect" class="form-select" [(ngModel)]="sort" (ngModelChange)="onFilterChange()">
+            <option value="recent">Recently Added</option>
+            <option value="availability-desc">Availability: High to Low</option>
+            <option value="availability-asc">Availability: Low to High</option>
+            <option value="name-asc">Name: A to Z</option>
+            <option value="name-desc">Name: Z to A</option>
+          </select>
+        </div>
+      </div>
+
+      @if (loading) {
+        <app-loading />
+      } @else if (error) {
+        <div class="alert alert-error">{{ error }}</div>
+        <button type="button" class="btn btn-primary" (click)="clearSearch()">Reset Search</button>
+      } @else if (parts.length === 0) {
+        <div class="empty-box card">
+          <h2>No matching spare parts</h2>
+          <p>Try a different search term or clear your filters to see all listed parts.</p>
+          <button type="button" class="btn btn-primary" (click)="clearSearch()">Clear Search</button>
+          <a class="btn btn-outline" routerLink="/contact">Contact Us</a>
+        </div>
+      } @else {
+        <div class="grid-3">
+          @for (part of parts; track part._id) {
+            <app-spare-part-card [part]="part" />
+          }
+        </div>
+
+        @if (pagination.pages > 1) {
+          <nav class="pagination" aria-label="Pagination">
+            <button type="button" class="btn btn-outline btn-sm" [disabled]="page <= 1" (click)="goToPage(page - 1)">Previous</button>
+            @for (pageNumber of pages; track pageNumber) {
+              <button
+                type="button"
+                class="page-btn"
+                [class.active]="pageNumber === page"
+                [attr.aria-current]="pageNumber === page ? 'page' : null"
+                (click)="goToPage(pageNumber)"
+              >{{ pageNumber }}</button>
+            }
+            <button type="button" class="btn btn-outline btn-sm" [disabled]="page >= pagination.pages" (click)="goToPage(page + 1)">Next</button>
+          </nav>
+        }
+      }
+    </div>
+  </div>
+</section>
